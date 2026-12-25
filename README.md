@@ -4,7 +4,7 @@ An Odoo module that shows who gained or lost access after an upgrade.
 
 It counts how many records each user can read, change and delete, and if they can create new ones. You do this once on the old database and once on the new one. The module then lists only the differences.
 
-Free, LGPL-3, for Odoo 18, 19 and 20.
+Free, LGPL-3, for Odoo 17, 18, 19 and 20.
 
 ## Why
 
@@ -12,15 +12,15 @@ Odoo 20 replaced access rights and record rules with one model, `ir.access`. Per
 
 Example: a user is in group A, which can read all documents, and in group B, which can read only their own.
 
-| | Odoo 18 and 19 | Odoo 20 |
+| | Odoo 17 to 19 | Odoo 20 |
 |---|---|---|
 | Documents the user can read | 3 of 10 | 10 of 10 |
 
-The rule of group B limited the user in Odoo 18 and 19. In Odoo 20 it does not. The conversion tool of Odoo writes a warning in the log for this case and changes nothing. Nobody sees an error on the screen.
+The rule of group B limited the user in Odoo 17 to 19. In Odoo 20 it does not. The conversion tool of Odoo writes a warning in the log for this case and changes nothing. Nobody sees an error on the screen.
 
 ## How to use
 
-1. Install the module on the old database (branch `18.0` or `19.0`).
+1. Install the module on the old database (branch `17.0`, `18.0` or `19.0`).
 2. Open Settings, Users & Companies, Access Before and After. Click New, then Count access.
 3. Download the result file.
 4. Upgrade your database.
@@ -52,7 +52,7 @@ Not every change is a mistake. Odoo itself changes some permissions in each vers
 
 A count runs for about 30 seconds, saves its work and asks you to click Continue. One very slow query can take longer than that.
 
-In our test, 506 users, 300,000 contacts and 300,000 leads took 70 seconds on Odoo 18, 66 seconds on Odoo 19 and 104 seconds on Odoo 20. The computer had 2 CPU cores. You can also run it from the Odoo shell:
+In our test, 506 users, 300,000 contacts and 300,000 leads took about 70 seconds on Odoo 17, 18 and 19, and 104 seconds on Odoo 20. The computer had 2 CPU cores. You can also run it from the Odoo shell:
 
 ```python
 check = env["access.check"].create({})
@@ -75,7 +75,7 @@ Portal users and the public website visitor are not counted by default. Select t
 
 - It compares numbers. If a user loses 5 records and gains 5 others in the same model, the count is equal and nothing is shown.
 - If someone edits records between the two counts, for example changes the owner, the number can change too. Make both counts while nobody is working, or on copies of the database.
-- Some models decide access with their own Python code, for example `mail.message`, `mail.activity`, `mail.scheduled.message` and `ir.attachment` in Odoo 18 and 19. They are listed in the notes and not compared.
+- Some models decide access with their own Python code, for example `mail.message`, `mail.activity`, `mail.scheduled.message` and `ir.attachment` before Odoo 20. They are listed in the notes and not compared.
 - Database views (most reports), field permissions, menus and buttons are not checked.
 - In Odoo 20, the count of `ir.attachment` includes internal files that the Odoo search hides.
 - If a model was empty in the first count, only the permission itself is compared.
@@ -86,6 +86,8 @@ Portal users and the public website visitor are not counted by default. Select t
 ```
 odoo-bin -d test_db -i access_before_after --test-tags /access_before_after --stop-after-init
 ```
+
+It was also tested on databases with demo data, upgraded in place with OpenUpgrade: 17 to 18 and 18 to 19 with CRM and Sales, and 19 to 20 with a small database. It was not tested yet with the Odoo upgrade service or with Odoo Enterprise.
 
 ## License
 

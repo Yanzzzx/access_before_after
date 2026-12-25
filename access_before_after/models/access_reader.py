@@ -1,11 +1,11 @@
 """Read the permissions of a user. This is the only file that depends on the
 Odoo version.
 
-Odoo 18 and 19 have two models: ir.model.access (which operations a group may
+Odoo 17 to 19 have two models: ir.model.access (which operations a group may
 do) and ir.rule (on which records). Odoo 20 has one model, ir.access. In every
 version we ask Odoo for the final domain instead of rebuilding the logic here.
 
-In Odoo 18 a domain is a plain list. From Odoo 19 it is a Domain object.
+In Odoo 17 and 18 a domain is a plain list. From Odoo 19 it is a Domain object.
 
 Nothing in this file writes to the database.
 """
@@ -16,14 +16,21 @@ from odoo.models import BaseModel
 try:
     from odoo.fields import Domain
     ALL_RECORDS = Domain.TRUE
-except ImportError:  # Odoo 18
+except ImportError:  # Odoo 17 and 18
     from odoo.osv import expression
     Domain = None
     ALL_RECORDS = []
 
 OPERATIONS = ("read", "write", "unlink", "create")
 
-# Classes that override _check_access without changing the result of a plain
+# The methods that a model can override to decide access in Python.
+if hasattr(BaseModel, "_check_access"):
+    CHECK_METHODS = {"_check_access"}
+else:  # Odoo 17
+    CHECK_METHODS = {"check_access_rights", "check_access_rule",
+                     "_filter_access_rules", "_filter_access_rules_python"}
+
+# Classes that override these methods without changing the result of a plain
 # check. hr.employee only reacts to a private context key.
 HARMLESS_OVERRIDES = {"odoo.addons.hr.models.hr_employee"}
 
@@ -40,7 +47,7 @@ def has_python_check(model):
     if model._name in PYTHON_CHECK_MODELS and "ir.access" not in model.env:
         return True
     return any(
-        "_check_access" in cls.__dict__ and cls.__module__ not in HARMLESS_OVERRIDES
+        CHECK_METHODS & cls.__dict__.keys() and cls.__module__ not in HARMLESS_OVERRIDES
         for cls in type(model).__mro__
         if cls is not BaseModel and issubclass(cls, BaseModel)
     )
@@ -71,7 +78,7 @@ def access_domain(model, operation):
         )
         return None if resolved.is_false() else domain
 
-    # Odoo 18 and 19
+    # Odoo 17 to 19
     if not env["ir.model.access"].check(model._name, operation, raise_exception=False):
         return None
     domain = env["ir.rule"]._compute_domain(model._name, operation)
@@ -89,7 +96,7 @@ def up_to_id(domain, max_id):
 
 
 def file_content(value):
-    """Return the bytes of a Binary field. Odoo 18 and 19 give base64 text,
+    """Return the bytes of a Binary field. Odoo 17 to 19 give base64 text,
     Odoo 20 gives an object with the content.
     """
     return value.content if hasattr(value, "content") else base64.b64decode(value)
@@ -101,7 +108,7 @@ def is_shareable(model, domain):
     This lets us run one query for many users. When in doubt, return False:
     the only cost is one more query.
     """
-    if isinstance(domain, list):  # Odoo 18
+    if isinstance(domain, list):  # Odoo 17 and 18
         conditions = [item for item in domain if not isinstance(item, str)]
         if any(len(item) != 3 for item in conditions):
             return False
