@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="access_check_view_form" model="ir.ui.view">
+        <field name="name">access.check.form</field>
+        <field name="model">access.check</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_count" type="object" string="Count access" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_count" type="object" string="Continue" class="btn-primary" invisible="state != 'counting'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="state != 'counting'">
+                        <field name="progress" readonly="1"/>. The work is saved. Click Continue until it is done.
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_lines" type="object" class="oe_stat_button" context="{'result': 'gained'}" invisible="state != 'done' or not before_file">
+                            <field name="gained_count" widget="statinfo" string="Gained"/>
+                        </button>
+                        <button name="action_open_lines" type="object" class="oe_stat_button" context="{'result': 'lost'}" invisible="state != 'done' or not before_file">
+                            <field name="lost_count" widget="statinfo" string="Lost"/>
+                        </button>
+                        <button name="action_open_lines" type="object" class="oe_stat_button" context="{'result': 'unclear'}" invisible="state != 'done' or not before_file">
+                            <field name="unclear_count" widget="statinfo" string="Unclear"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="before_filename" invisible="1"/>
+                            <field name="before_file" filename="before_filename" readonly="state != 'draft'"/>
+                            <field name="include_portal" readonly="state != 'draft'" invisible="before_file"/>
+                        </group>
+                        <group invisible="state != 'done'">
+                            <field name="result_filename" invisible="1"/>
+                            <field name="result_file" filename="result_filename"/>
+                            <field name="gained_users" invisible="not before_file"/>
+                            <field name="lost_users" invisible="not before_file"/>
+                        </group>
+                    </group>
+                    <div invisible="state != 'draft'" class="text-muted">
+                        <p>1. On the old database, leave the file empty, click Count access and download the result file.</p>
+                        <p>2. On the new database, add that file here and click Count access.</p>
+                        <p>This only reads your data. It does not change any permission or record.</p>
+                    </div>
+                    <field name="notes" invisible="not notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="access_check_view_list" model="ir.ui.view">
+        <field name="name">access.check.list</field>
+        <field name="model">access.check</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="gained_count"/>
+                <field name="lost_count"/>
+                <field name="unclear_count"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="access_check_line_view_list" model="ir.ui.view">
+        <field name="name">access.check.line.list</field>
+        <field name="model">access.check.line</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0" decoration-danger="result == 'gained'" decoration-muted="result == 'unclear'">
+                <field name="login"/>
+                <field name="model"/>
+                <field name="operation"/>
+                <field name="before"/>
+                <field name="after"/>
+                <field name="difference"/>
+                <field name="result"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="access_check_line_view_search" model="ir.ui.view">
+        <field name="name">access.check.line.search</field>
+        <field name="model">access.check.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="login"/>
+                <field name="model"/>
+                <filter name="gained" string="Gained" domain="[('result', '=', 'gained')]"/>
+                <filter name="lost" string="Lost" domain="[('result', '=', 'lost')]"/>
+                <filter name="unclear" string="Unclear" domain="[('result', '=', 'unclear')]"/>
+                <separator/>
+                <filter name="only_read" string="Read" domain="[('operation', '=', 'read')]"/>
+                <filter name="group_login" string="User" context="{'group_by': 'login'}"/>
+                <filter name="group_model" string="Model" context="{'group_by': 'model'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="access_check_action" model="ir.actions.act_window">
+        <field name="name">Access Before and After</field>
+        <field name="res_model">access.check</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Count access before your upgrade</p>
+            <p>Then count again on the new database to see who gained or lost access.</p>
+        </field>
+    </record>
+
+    <menuitem id="access_check_menu" name="Access Before and After" parent="base.menu_users" action="access_check_action" groups="base.group_system" sequence="90"/>
+</odoo>

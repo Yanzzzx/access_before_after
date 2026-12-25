@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_check_admin,Access Check: administrator,model_access_check,base.group_system,1,1,1,1
+access_check_line_admin,Access Change: administrator,model_access_check_line,base.group_system,1,1,1,1

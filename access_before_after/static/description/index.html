@@ -1,0 +1,26 @@
+<section class="container py-4">
+    <h1>Access Before and After</h1>
+    <p style="font-size: 18px;">See who gained or lost access after your Odoo upgrade.</p>
+    <p>In Odoo 20, permissions from different groups add up. A user who saw only their own records can now see all of them, with no error on the screen. This module counts access before and after, and lists only the differences.</p>
+    <img class="img-fluid" src="result.png" alt="List of users who gained access, with the number of records before and after"/>
+    <h2 class="mt-4">How to use</h2>
+    <ol>
+        <li>On the old database, open Settings, Users &amp; Companies, Access Before and After. Click Count access and download the file.</li>
+        <li>On the new database, add that file and click Count access.</li>
+        <li>Open Gained, Lost or Unclear.</li>
+    </ol>
+    <img class="img-fluid" src="summary.png" alt="Summary of the comparison between Odoo 19 and Odoo 20"/>
+    <h2 class="mt-4">Your data</h2>
+    <ul>
+        <li>Read only. It never changes a permission or a business record.</li>
+        <li>The file has user logins, model names, the last record id of each model and counts. It has no record content.</li>
+        <li>Nothing is sent to any server.</li>
+    </ul>
+    <h2 class="mt-4">Limits</h2>
+    <ul>
+        <li>It compares numbers of records, not lists of records.</li>
+        <li>Models that decide access with their own Python code are listed and not compared.</li>
+        <li>Database views, field permissions, menus and buttons are not checked.</li>
+    </ul>
+    <p>Free, LGPL-3, for Odoo 18, 19 and 20.</p>
+</section>
