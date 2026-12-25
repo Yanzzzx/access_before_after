@@ -2,13 +2,13 @@
     "name": "Access Before and After",
     "summary": "Count what each user can read, change, create and delete before "
                "an upgrade, then see who gained or lost access after it.",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Administration",
     "author": "Yan Reis",
     "license": "LGPL-3",
     "depends": ["base", "web"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/access_check_views.xml",
     ],
     "images": ["static/description/banner.png"],
