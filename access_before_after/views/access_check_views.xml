@@ -56,13 +56,13 @@
         <field name="name">access.check.list</field>
         <field name="model">access.check</field>
         <field name="arch" type="xml">
-            <list>
+            <tree>
                 <field name="name"/>
                 <field name="gained_count"/>
                 <field name="lost_count"/>
                 <field name="unclear_count"/>
                 <field name="state"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -70,7 +70,7 @@
         <field name="name">access.check.line.list</field>
         <field name="model">access.check.line</field>
         <field name="arch" type="xml">
-            <list create="0" delete="0" edit="0" decoration-danger="result == 'gained'" decoration-muted="result == 'unclear'">
+            <tree create="0" delete="0" edit="0" decoration-danger="result == 'gained'" decoration-muted="result == 'unclear'">
                 <field name="login"/>
                 <field name="model"/>
                 <field name="operation"/>
@@ -78,7 +78,7 @@
                 <field name="after"/>
                 <field name="difference"/>
                 <field name="result"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -103,7 +103,7 @@
     <record id="access_check_action" model="ir.actions.act_window">
         <field name="name">Access Before and After</field>
         <field name="res_model">access.check</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Count access before your upgrade</p>
             <p>Then count again on the new database to see who gained or lost access.</p>

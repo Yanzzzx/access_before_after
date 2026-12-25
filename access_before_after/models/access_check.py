@@ -4,7 +4,7 @@ import json
 import logging
 import time
 
-from odoo import api, fields, models, release
+from odoo import _, api, fields, models, release
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 
@@ -76,7 +76,7 @@ class AccessCheck(models.Model):
         self.ensure_one()
         self._check_admin()
         if self.state == "done":
-            raise UserError(self.env._("This check is done. Create a new one to count again."))
+            raise UserError(_("This check is done. Create a new one to count again."))
         work = json.loads(self.work) if self.state == "counting" else self._start()
         self._count(work, time.monotonic() + SECONDS_PER_CLICK)
         if work["todo"]:
@@ -84,8 +84,8 @@ class AccessCheck(models.Model):
             self.write({
                 "state": "counting",
                 "work": json.dumps(work),
-                "progress": self.env._("%(done)s of %(total)s models counted",
-                                       done=done, total=work["model_count"]),
+                "progress": _("%(done)s of %(total)s models counted",
+                              done=done, total=work["model_count"]),
             })
         else:
             self._finish(work)
@@ -94,9 +94,9 @@ class AccessCheck(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": self.env._("Access changes"),
+            "name": _("Access changes"),
             "res_model": "access.check.line",
-            "view_mode": "list",
+            "view_mode": "tree",
             "domain": [("check_id", "=", self.id)],
             "context": {
                 "search_default_group_login": 1,
@@ -107,7 +107,7 @@ class AccessCheck(models.Model):
     def _check_admin(self):
         # The count uses sudo() to read totals, so do not rely only on the menu.
         if not self.env.user.has_group("base.group_system"):
-            raise UserError(self.env._("Only a Settings administrator can count access."))
+            raise UserError(_("Only a Settings administrator can count access."))
 
     # Counting
 
@@ -224,7 +224,7 @@ class AccessCheck(models.Model):
         if cache is not None and key in cache:
             return cache[key]
         # search_count() does the same, but some models change it for the screen.
-        # In Odoo 18, ir.ui.menu uses it to hide menus from each user.
+        # In Odoo 17 and 18, ir.ui.menu uses it to hide menus from each user.
         number = len(model.with_context(active_test=False)._search(
             access_reader.up_to_id(domain, max_id)))
         if cache is not None:
@@ -298,6 +298,6 @@ class AccessCheck(models.Model):
         except (ValueError, KeyError, TypeError, AttributeError, binascii.Error):
             valid = False
         if not valid:
-            raise UserError(self.env._(
+            raise UserError(_(
                 "This file was not made by Access Before and After, or it is damaged."))
         return data

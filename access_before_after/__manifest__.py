@@ -2,7 +2,7 @@
     "name": "Access Before and After",
     "summary": "Count what each user can read, change, create and delete before "
                "an upgrade, then see who gained or lost access after it.",
-    "version": "18.0.1.0.0",
+    "version": "17.0.1.0.0",
     "category": "Administration",
     "author": "Yan Reis",
     "license": "LGPL-3",

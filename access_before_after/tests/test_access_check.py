@@ -34,7 +34,7 @@ class TestAccessCheck(TransactionCase):
         return cls.Server.create({"name": login, "smtp_host": "localhost", "smtp_user": login})
 
     def _join(self, users, groups):
-        field = "group_ids" if "group_ids" in users else "groups_id"  # Odoo 18
+        field = "group_ids" if "group_ids" in users else "groups_id"  # Odoo 17 and 18
         users.write({field: [Command.link(group.id) for group in groups]})
 
     def _leave(self, users, groups):
@@ -117,7 +117,7 @@ class TestAccessCheck(TransactionCase):
         self.assertEqual(self._counts(check, self.other)[0], 7)
 
     def test_menus_are_counted_by_permission(self):
-        """Odoo 18 hides menus in search_count(). That is not a permission."""
+        """Odoo 17 and 18 hide menus in search_count(). That is not a permission."""
         data = self._data(self._run())
         entry = data["models"]["ir.ui.menu"]
         index = str(data["users"].index(self.user.login))

@@ -17,7 +17,7 @@ class AccessCheckLine(models.Model):
     )
     before = fields.Char(readonly=True)
     after = fields.Char(readonly=True)
-    difference = fields.Integer(string="Difference", readonly=True, aggregator=None)
+    difference = fields.Integer(string="Difference", readonly=True, group_operator=None)
     result = fields.Selection(
         [("gained", "Gained"), ("lost", "Lost"), ("unclear", "Unclear")],
         required=True, readonly=True,
