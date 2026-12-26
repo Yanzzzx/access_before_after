@@ -202,7 +202,7 @@ class TestAccessCheck(common.TransactionCase):
             self.env.registry.clear_caches()
         check = self._run()
         self.assertEqual(self._data(check)["skipped"][MODEL], "error")
-        self.assertIn(MODEL, check.notes)
+        self.assertIn(MODEL, check.details)
         self.assertIn("res.partner", self._data(check)["models"])
 
     def test_continue_after_time_limit(self):
@@ -214,7 +214,7 @@ class TestAccessCheck(common.TransactionCase):
             check = self.env["access.check"].create({})
             check.action_count()
             self.assertEqual(check.state, "counting")
-            self.assertIn("models counted", check.progress)
+            self.assertIn("types of record counted", check.progress)
             clicks = 1
             while check.state != "done":
                 check.action_count()
@@ -239,9 +239,20 @@ class TestAccessCheck(common.TransactionCase):
         after = self._run(before)
         total = str(self.Server.with_context(active_test=False).search_count([]))
         self.assertEqual(self._changes(after), {
-            "read": ("3", total, "gained"), "create": ("No access", "Yes", "gained")})
-        self.assertEqual(self._changes(after, self.other), {"read": ("7", "No access", "lost")})
+            "read": ("3 of " + total, "All " + total, "gained"), "create": ("No access", "Yes", "gained")})
+        self.assertEqual(self._changes(after, self.other), {"read": ("7 of " + total, "No access", "lost")})
         self.assertTrue(access.exists())
+
+    def test_names_for_people(self):
+        """The screen shows names, not only technical names."""
+        self.user.name = "Ana Costa"
+        before = self._run()
+        self._allow(self.group_a, ["read"])
+        self._join(self.user, self.group_a)
+        after = self._run(before)
+        line = after.line_ids.filtered(lambda line: line.model == MODEL)
+        label = self.env["ir.model"].search([("model", "=", MODEL)]).name
+        self.assertEqual((line.user_name, line.model_name), ("Ana Costa (aba_user)", label))
 
     def test_no_change(self):
         before = self._run()
@@ -269,7 +280,9 @@ class TestAccessCheck(common.TransactionCase):
         before = self._run()
         self.Server.search([("smtp_user", "=", "aba_user")], limit=1).unlink()
         after = self._run(before)
-        self.assertEqual(self._changes(after), {"read": ("3", "2", "unclear")})
+        total = self.Server.with_context(active_test=False).search_count([])
+        self.assertEqual(self._changes(after), {
+            "read": ("3 of %s" % (total + 1), "2 of %s" % total, "unclear")})
         self.assertFalse(self._changes(after, self.other), "still sees everything")
 
     def test_archived_and_missing_users(self):
@@ -284,12 +297,14 @@ class TestAccessCheck(common.TransactionCase):
         data = self._data(before)
         data["models"]["old.only.model"] = {"max_id": 5, "total": 5, "users": {"0": [5, None, None, None]}}
         del data["models"]["res.partner"]
+        data["labels"]["old.only.model"] = "Old Things"
         after = self.env["access.check"].create({"before_file": self._encode(data)})
         while after.state != "done":
             after.action_count()
         self.assertFalse(after.line_ids)
-        self.assertIn("only in the old database (1): old.only.model", after.notes)
-        self.assertIn("only in this database (1): res.partner", after.notes)
+        self.assertIn("only in the old database:\nOld Things (old.only.model)", after.details)
+        self.assertIn("(res.partner)", after.details)
+        self.assertIn("types of record could not be compared", after.notes)
 
     def test_portal_and_public(self):
         portal = self._new_user("aba_portal", "base.group_portal")
@@ -327,7 +342,7 @@ class TestAccessCheck(common.TransactionCase):
         data = self._data(self._run())
         self.assertEqual(set(data), {
             "format", "format_version", "odoo_version", "created", "users", "models", "skipped",
-            "single_company"})
+            "single_company", "labels"})
         for entry in data["models"].values():
             self.assertEqual(set(entry), {"max_id", "total", "users"})
             for counts in entry["users"].values():
@@ -374,5 +389,12 @@ class TestAccessCheck(common.TransactionCase):
         data = self._data(self._run())
         self.assertEqual("mail.message" in data["skipped"], not self.is_20)
         self.assertEqual("ir.attachment" in data["skipped"], not self.is_20)
+        if not self.is_20:
+            label = self.env["ir.model"].search([("model", "=", "mail.message")]).name
+            del data["labels"]  # like a file without names
+            check = self.env["access.check"].create({"before_file": self._encode(data)})
+            while check.state != "done":
+                check.action_count()
+            self.assertIn("%s (mail.message)" % label, check.details)
         if "hr.employee" in self.env:
             self.assertIn("hr.employee", data["models"])
