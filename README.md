@@ -41,14 +41,16 @@ You can also use it inside one version, for example before and after you change 
 - **Gained**: the user can now do more than before.
 - **Lost**: the user can now do less than before.
 - **Unclear**: records were deleted or restored between the two counts, and this can explain the difference.
-- **No access**: the user has no permission for that operation. This is different from 0, which means there is a permission but no matching record.
+- **No access**: the user has no permission for that operation. This is different from "0 of 48", which means there is a permission but no matching record.
+
+The list uses the names that people see in Odoo, for example Sales Order. You can show a column with the technical name (from Odoo 13).
 
 Not every change is a mistake. Odoo itself changes some permissions in each version. Use the list to decide what to check.
 
 ## Your data
 
 - The module only reads your data. It never changes a permission, a user or a business record. It writes only to its own two tables.
-- The file has no record content: no names, no amounts, no record lists. It has **user logins**, model names, the last record id of each model and counts.
+- The file has no record content: no names, no amounts, no record lists. It has **user logins**, the names of the models, the last record id of each model and counts.
 - Logins are often email addresses. Handle the file as internal data.
 - Nothing is sent to any server.
 
@@ -71,21 +73,21 @@ Portal users and the public website visitor are not counted by default. Select t
 
 - Records created after the first count are ignored. The file keeps the last id of each model, and the second count stops at that id.
 - Archived records are counted.
-- From Odoo 13, each user is counted with all their allowed companies active. In Odoo 12 and older a user works in one company at a time, so the count uses their current company. The notes list the users with more than one company, because for them a gain can be normal.
+- From Odoo 13, each user is counted with all their allowed companies active. In Odoo 12 and older a user works in one company at a time, so the count uses their current company. The summary lists the users with more than one company, because for them a gain can be normal.
 - Users are matched by login, and models by technical name.
-- Inactive users are not counted. Users or models that exist on one side only are listed in the notes, not as a change.
+- Inactive users are not counted. Users or models that exist on one side only are listed as not compared, not as a change.
 
 ## Notes about old versions
 
 - In Odoo 10 and 11, the main administrator (`admin`, the first user) ignores all permissions. From Odoo 12 this user follows the permissions like everyone else, so the list can show many losses for `admin`. They are real.
 - The longer the jump, the more changes come from Odoo itself. From Odoo 10 to 20, expect a long list. Start with Gained, and group by model.
-- Many models were renamed or removed over the years. They are listed in the notes and not compared.
+- Many models were renamed or removed over the years. They are listed under Not compared.
 
 ## Limits
 
 - It compares numbers. If a user loses 5 records and gains 5 others in the same model, the count is equal and nothing is shown.
 - If someone edits records between the two counts, for example changes the owner, the number can change too. Make both counts while nobody is working, or on copies of the database.
-- Some models decide access with their own Python code, for example `mail.message`, `mail.activity`, `mail.scheduled.message` and `ir.attachment` before Odoo 20. They are listed in the notes and not compared.
+- Some models decide access with their own Python code, for example `mail.message`, `mail.activity`, `mail.scheduled.message` and `ir.attachment` before Odoo 20. They are listed under Not compared.
 - Database views (most reports), field permissions, menus and buttons are not checked.
 - In Odoo 20, the count of `ir.attachment` includes internal files that the Odoo search hides.
 - If a model was empty in the first count, only the permission itself is compared.
