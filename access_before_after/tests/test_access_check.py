@@ -1,73 +1,88 @@
 import base64
 import json
-from unittest.mock import patch
 
+from odoo import release
 from odoo.exceptions import AccessError, UserError
-from odoo.fields import Command
-from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tests import common
 
-from ..models import access_reader
+from ..models import access_check, access_reader
 from ..models.compare import compare_count
+
+VERSION = release.version_info[0]
 
 # Internal users have no access to this model by default, so the tests control it.
 MODEL = "ir.mail_server"
 OWN = "[('smtp_user', '=', user.login)]"
 
 
-@tagged("post_install", "-at_install")
-class TestAccessCheck(TransactionCase):
+def after_install(cls):
+    """Run the tests when all modules are loaded."""
+    if VERSION >= 12:
+        return common.tagged("post_install", "-at_install")(cls)
+    return common.at_install(False)(common.post_install(True)(cls))
 
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.is_20 = "ir.access" in cls.env
-        cls.group_a = cls.env["res.groups"].create({"name": "Test A"})
-        cls.group_b = cls.env["res.groups"].create({"name": "Test B"})
-        cls.user = new_test_user(cls.env, "aba_user")
-        cls.other = new_test_user(cls.env, "aba_other")
-        cls.Server = cls.env[MODEL]
+
+@after_install
+class TestAccessCheck(common.TransactionCase):
+
+    def setUp(self):
+        super(TestAccessCheck, self).setUp()
+        self.is_20 = "ir.access" in self.env
+        self.group_a = self.env["res.groups"].create({"name": "Test A"})
+        self.group_b = self.env["res.groups"].create({"name": "Test B"})
+        self.user = self._new_user("aba_user")
+        self.other = self._new_user("aba_other")
+        self.Server = self.env[MODEL]
         for login in ["aba_user"] * 3 + ["aba_other"] * 7:
-            cls._new_server(login)
+            self._new_server(login)
 
-    @classmethod
-    def _new_server(cls, login):
-        return cls.Server.create({"name": login, "smtp_host": "localhost", "smtp_user": login})
+    def _new_user(self, login, group="base.group_user"):
+        Users = self.env["res.users"].with_context(no_reset_password=True)
+        field = "group_ids" if "group_ids" in Users._fields else "groups_id"  # before Odoo 19
+        return Users.create({
+            "name": login, "login": login, field: [(6, 0, [self.env.ref(group).id])]})
+
+    def _new_server(self, login):
+        return self.Server.create({"name": login, "smtp_host": "localhost", "smtp_user": login})
 
     def _join(self, users, groups):
-        field = "group_ids" if "group_ids" in users else "groups_id"  # Odoo 17 and 18
-        users.write({field: [Command.link(group.id) for group in groups]})
+        field = "group_ids" if "group_ids" in users._fields else "groups_id"
+        users.write({field: [(4, group.id) for group in groups]})
 
     def _leave(self, users, groups):
-        field = "group_ids" if "group_ids" in users else "groups_id"
-        users.write({field: [Command.unlink(group.id) for group in groups]})
+        field = "group_ids" if "group_ids" in users._fields else "groups_id"
+        users.write({field: [(3, group.id) for group in groups]})
+
+    def _as_user(self, records):
+        return records.with_env(records.env(user=self.user.id))
 
     def _allow(self, group, operations, domain=False):
         """Give access in the way of each Odoo version."""
-        model = self.env["ir.model"]._get(MODEL)
+        model = self.env["ir.model"].search([("model", "=", MODEL)])
         if self.is_20:
             letters = {"create": "c", "read": "r", "write": "u", "unlink": "d"}
             return self.env["ir.access"].create({
                 "name": "test", "model_id": model.id, "group_id": group.id, "domain": domain,
                 "operation": "".join(v for k, v in letters.items() if k in operations),
             })
-        perms = {f"perm_{op}": op in operations for op in ("read", "write", "create", "unlink")}
-        access = self.env["ir.model.access"].create({
-            "name": "test", "model_id": model.id, "group_id": group.id, **perms})
+        perms = {"perm_" + op: op in operations for op in ("read", "write", "create", "unlink")}
+        access = self.env["ir.model.access"].create(dict(
+            perms, name="test", model_id=model.id, group_id=group.id))
         if domain:
-            self.env["ir.rule"].create({
-                "name": "test", "model_id": model.id, "groups": group.ids,
-                "domain_force": domain, **perms})
+            self.env["ir.rule"].create(dict(
+                perms, name="test", model_id=model.id, groups=[(6, 0, group.ids)],
+                domain_force=domain))
         return access
 
     def _run(self, before=None, **vals):
-        check = self.env["access.check"].create({
-            "before_file": self._encode(self._data(before)) if before else False, **vals})
+        check = self.env["access.check"].create(dict(
+            vals, before_file=self._encode(self._data(before)) if before else False))
         while check.state != "done":
             check.action_count()
         return check
 
     def _data(self, check):
-        return json.loads(access_reader.file_content(check.result_file))
+        return json.loads(access_reader.file_content(check.result_file).decode("utf-8"))
 
     def _encode(self, data):
         return base64.b64encode(json.dumps(data).encode()).decode()
@@ -92,8 +107,8 @@ class TestAccessCheck(TransactionCase):
         everything = self.Server.with_context(active_test=False).search_count([])
         expected = everything if self.is_20 else 3
         self.assertEqual(self._counts(self._run()), [expected, None, None, None])
-        self.assertEqual(self.Server.with_user(self.user).search_count([]),
-                         self.Server.search_count([]) if self.is_20 else 3)
+        env = access_reader.user_env(self.env, self.user)
+        self.assertEqual(env[MODEL].search_count([]), expected)
 
     def test_each_operation(self):
         self._allow(self.group_b, ["read", "write", "create"], OWN)
@@ -127,11 +142,26 @@ class TestAccessCheck(TransactionCase):
 
     def test_all_companies_of_the_user(self):
         """Records of every company of the user count, and no other company."""
-        companies = self.env["res.company"].create([{"name": f"ABA {i}"} for i in range(3)])
+        if VERSION < 13:
+            self.skipTest("Before Odoo 13 a user works in one company at a time")
+        companies = self.env["res.company"].create([{"name": "ABA %s" % i} for i in range(3)])
         self.user.write({"company_ids": [(6, 0, companies[:2].ids)], "company_id": companies[1].id})
         env = access_reader.user_env(self.env, self.user)
         self.assertEqual(env.company, companies[1])
-        self.assertEqual(env.companies, companies[:2])
+        self.assertEqual(set(env.companies.ids), set(companies[:2].ids))
+
+    def test_users_with_one_company_at_a_time(self):
+        """A file from Odoo 12 or older warns about users with several companies."""
+        company = self.env["res.company"].create({"name": "ABA"})
+        self.user.write({"company_ids": [(4, company.id)]})
+        check = self._run()
+        data = self._data(check)
+        self.assertEqual("aba_user" in data["single_company"], VERSION < 13)
+        data["single_company"] = ["aba_user"]
+        after = self.env["access.check"].create({"before_file": self._encode(data)})
+        while after.state != "done":
+            after.action_count()
+        self.assertEqual("one company at a time" in after.notes, VERSION >= 13)
 
     def test_matches_odoo_search(self):
         """For real users and models, our count is what Odoo itself returns."""
@@ -156,25 +186,31 @@ class TestAccessCheck(TransactionCase):
         self._join(self.user, self.group_b)
         table = "ir_access" if self.is_20 else "ir_rule"
         column = "domain" if self.is_20 else "domain_force"
-        self.env.flush_all()
+        access_reader.flush(self.env)
         self.env.cr.execute(
-            f"UPDATE {table} SET {column} = %s WHERE {column} = %s", ["[('nope', '=', user.id)]", OWN])
-        self.env.invalidate_all()
+            "UPDATE %s SET %s = %%s WHERE %s = %%s" % (table, column, column),
+            ["[('nope', '=', user.id)]", OWN])
+        if VERSION >= 16:
+            self.env[MODEL].invalidate_model()
+        else:
+            self.env[MODEL].invalidate_cache()
         if self.is_20:
             self.env.transaction.invalidate_ormcache("stable")
-        else:
+        elif VERSION >= 17:
             self.env.registry.clear_all_caches()
-        with self.assertLogs("odoo.addons.access_before_after", "WARNING"):
-            check = self._run()
+        else:
+            self.env.registry.clear_caches()
+        check = self._run()
         self.assertEqual(self._data(check)["skipped"][MODEL], "error")
         self.assertIn(MODEL, check.notes)
         self.assertIn("res.partner", self._data(check)["models"])
 
     def test_continue_after_time_limit(self):
         """Many short clicks give the same result as one long count."""
-        path = "odoo.addons.access_before_after.models.access_check.SECONDS_PER_CLICK"
         full = self._data(self._run())
-        with patch(path, 0):
+        seconds = access_check.SECONDS_PER_CLICK
+        access_check.SECONDS_PER_CLICK = -1
+        try:
             check = self.env["access.check"].create({})
             check.action_count()
             self.assertEqual(check.state, "counting")
@@ -183,6 +219,8 @@ class TestAccessCheck(TransactionCase):
             while check.state != "done":
                 check.action_count()
                 clicks += 1
+        finally:
+            access_check.SECONDS_PER_CLICK = seconds
         self.assertGreater(clicks, 10)
         self.assertEqual(self._data(check)["models"], full["models"])
         self.assertFalse(check.work)
@@ -217,7 +255,7 @@ class TestAccessCheck(TransactionCase):
         self._join(self.user, self.group_b)
         self._join(self.other, self.group_a)
         before = self._run()
-        for __ in range(5):
+        for _i in range(5):
             self._new_server("aba_user")
         after = self._run(before)
         self.assertFalse(self._changes(after))
@@ -254,7 +292,7 @@ class TestAccessCheck(TransactionCase):
         self.assertIn("only in this database (1): res.partner", after.notes)
 
     def test_portal_and_public(self):
-        portal = new_test_user(self.env, "aba_portal", groups="base.group_portal")
+        portal = self._new_user("aba_portal", "base.group_portal")
         public = self.env.ref("base.public_user").login
         users = self._data(self._run())["users"]
         self.assertNotIn(portal.login, users)
@@ -279,8 +317,8 @@ class TestAccessCheck(TransactionCase):
             (True, True, 9, 9, None),
             (True, None, 9, 9, "lost"),
         ]
-        for *values, expected in cases:
-            self.assertEqual(compare_count(*values), expected, values)
+        for case in cases:
+            self.assertEqual(compare_count(*case[:4]), case[4], case)
 
     # Safety
 
@@ -288,7 +326,8 @@ class TestAccessCheck(TransactionCase):
         """The file has logins, model names and numbers. Nothing else."""
         data = self._data(self._run())
         self.assertEqual(set(data), {
-            "format", "format_version", "odoo_version", "created", "users", "models", "skipped"})
+            "format", "format_version", "odoo_version", "created", "users", "models", "skipped",
+            "single_company"})
         for entry in data["models"].values():
             self.assertEqual(set(entry), {"max_id", "total", "users"})
             for counts in entry["users"].values():
@@ -299,10 +338,10 @@ class TestAccessCheck(TransactionCase):
         names += ["res.groups", "res.users", "ir.attachment"]
 
         def picture():
-            self.env.flush_all()
+            access_reader.flush(self.env)
             result = {}
             for name in names:
-                self.env.cr.execute(f"SELECT * FROM {self.env[name]._table} ORDER BY id")
+                self.env.cr.execute("SELECT * FROM %s ORDER BY id" % self.env[name]._table)
                 result[name] = self.env.cr.fetchall()
             return result
         start = picture()
@@ -316,18 +355,18 @@ class TestAccessCheck(TransactionCase):
         for change in ({"format": "x"}, {"format_version": 2}, {"users": 3}, {"users": [1]},
                        {"models": []}, {"models": {first: {"max_id": "1; DROP", "total": 1, "users": {}}}},
                        {"models": {first: {"max_id": 1, "total": 1, "users": {"99999": [1, 1, 1, None]}}}}):
-            bad.append(json.dumps({**good, **change}).encode())
+            bad.append(json.dumps(dict(good, **change)).encode())
         for content in bad:
             check = self.env["access.check"].create({"before_file": base64.b64encode(content).decode()})
-            with self.assertRaises(UserError, msg=content[:60]):
+            with self.assertRaises(UserError):
                 check.action_count()
 
     def test_only_administrators(self):
         with self.assertRaises(AccessError):
-            self.env["access.check"].with_user(self.user).create({})
+            self._as_user(self.env["access.check"]).create({})
         check = self.env["access.check"].create({})
         with self.assertRaises(UserError):
-            check.with_user(self.user).action_count()
+            self._as_user(check).action_count()
 
     def test_python_check_is_skipped(self):
         if "mail.message" not in self.env:

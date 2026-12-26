@@ -1,12 +1,11 @@
 import base64
-import binascii
 import json
 import logging
+import numbers
 import time
 
 from odoo import _, api, fields, models, release
 from odoo.exceptions import UserError
-from odoo.tools import SQL
 
 from . import access_reader
 from .compare import compare_file
@@ -67,7 +66,7 @@ class AccessCheck(models.Model):
 
     @api.model
     def _default_name(self):
-        return f"Odoo {release.major_version}, {fields.Date.context_today(self)}"
+        return "Odoo %s, %s" % (release.major_version, fields.Date.context_today(self))
 
     # Buttons
 
@@ -78,14 +77,14 @@ class AccessCheck(models.Model):
         if self.state == "done":
             raise UserError(_("This check is done. Create a new one to count again."))
         work = json.loads(self.work) if self.state == "counting" else self._start()
-        self._count(work, time.monotonic() + SECONDS_PER_CLICK)
+        self._count(work, time.time() + SECONDS_PER_CLICK)
         if work["todo"]:
             done = work["model_count"] - len(work["todo"])
             self.write({
                 "state": "counting",
                 "work": json.dumps(work),
-                "progress": _("%(done)s of %(total)s models counted",
-                              done=done, total=work["model_count"]),
+                "progress": _("%(done)s of %(total)s models counted") % {
+                    "done": done, "total": work["model_count"]},
             })
         else:
             self._finish(work)
@@ -100,7 +99,7 @@ class AccessCheck(models.Model):
             "domain": [("check_id", "=", self.id)],
             "context": {
                 "search_default_group_login": 1,
-                f"search_default_{self.env.context.get('result', 'gained')}": 1,
+                "search_default_%s" % self.env.context.get("result", "gained"): 1,
             },
         }
 
@@ -113,11 +112,13 @@ class AccessCheck(models.Model):
 
     def _start(self):
         """Choose the users and models, and remember the last id of each model."""
+        access_reader.flush(self.env)
         before = self._read_before_file()
         users = self._get_users(before)
         work = {
             "users": users.mapped("login"),
             "user_ids": users.ids,
+            "single_company": access_reader.get_single_company_users(users),
             "models": {},
             "skipped": {},
             "todo": [],
@@ -135,7 +136,7 @@ class AccessCheck(models.Model):
                 continue
             # Only count records up to the last id of the first count. Records
             # created later cannot look like a permission change.
-            max_id = before["models"][name]["max_id"] if before else self._get_max_id(model)
+            max_id = before["models"][name]["max_id"] if before else access_reader.get_max_id(model)
             work["models"][name] = {"max_id": max_id, "total": 0, "users": {}}
             work["todo"].append(name)
         work["model_count"] = len(work["todo"])
@@ -152,14 +153,10 @@ class AccessCheck(models.Model):
         else:
             domain = [] if self.include_portal else [("share", "=", False)]
             with_public = self.include_portal
-        users = Users.search([("active", "=", True), *domain], order="id")
+        users = Users.search([("active", "=", True)] + domain, order="id")
         if with_public:
             users |= public.sudo()  # Odoo keeps this user inactive
         return users
-
-    def _get_max_id(self, model):
-        self.env.cr.execute(SQL("SELECT MAX(id) FROM %s", SQL.identifier(model._table)))
-        return self.env.cr.fetchone()[0] or 0
 
     def _count(self, work, deadline):
         """Count model by model and user by user, until the deadline."""
@@ -170,18 +167,19 @@ class AccessCheck(models.Model):
             entry = work["models"][name]
             cache = {}
             try:
-                with self.env.cr.savepoint(flush=False):
+                with access_reader.savepoint(self.env):
                     if not work["next_user"]:
-                        entry["total"] = self._count_records(
-                            self.env[name].sudo(), access_reader.ALL_RECORDS, entry["max_id"], cache)
+                        entry["total"] = access_reader.count_all(
+                            self.env[name], entry["max_id"], cache)
                     for index in range(work["next_user"], len(users)):
                         if index not in envs:
                             envs[index] = access_reader.user_env(self.env, users[index])
-                        counts = self._count_user(envs[index][name], entry["max_id"], cache)
+                        counts = access_reader.count_user(
+                            envs[index][name], entry["max_id"], cache)
                         if any(value is not None for value in counts):
                             entry["users"][str(index)] = counts
                         work["next_user"] = index + 1
-                        if time.monotonic() > deadline:
+                        if time.time() > deadline:
                             break
             except Exception:  # noqa: BLE001
                 # A broken custom rule must not stop the whole count.
@@ -193,43 +191,8 @@ class AccessCheck(models.Model):
                 return
             work["todo"].pop(0)
             work["next_user"] = 0
-            if time.monotonic() > deadline:
+            if time.time() > deadline:
                 return
-
-    def _count_user(self, model, max_id, cache):
-        """Return [read, write, unlink, create]. None means no permission."""
-        result = []
-        own = []  # domains that depend on this user, with their counts
-        for operation in access_reader.OPERATIONS:
-            domain = access_reader.access_domain(model, operation)
-            if domain is None:
-                result.append(None)
-            elif operation == "create":
-                result.append(True)
-            elif access_reader.is_shareable(model, domain):
-                result.append(self._count_records(model.sudo(), domain, max_id, cache))
-            else:
-                count = next((number for known, number in own if known == domain), None)
-                if count is None:
-                    count = self._count_records(model.sudo(), domain, max_id)
-                    own.append((domain, count))
-                result.append(count)
-        return result
-
-    def _count_records(self, model, domain, max_id, cache=None):
-        """Count records, archived ones included. ``model`` must be in sudo mode:
-        the permission of the user is already in the domain.
-        """
-        key = repr(domain)
-        if cache is not None and key in cache:
-            return cache[key]
-        # search_count() does the same, but some models change it for the screen.
-        # In Odoo 17 and 18, ir.ui.menu uses it to hide menus from each user.
-        number = len(model.with_context(active_test=False)._search(
-            access_reader.up_to_id(domain, max_id)))
-        if cache is not None:
-            cache[key] = number
-        return number
 
     # Result
 
@@ -238,17 +201,18 @@ class AccessCheck(models.Model):
             "format": FILE_FORMAT,
             "format_version": FILE_VERSION,
             "odoo_version": release.major_version,
-            "created": fields.Datetime.to_string(fields.Datetime.now()),
+            "created": "%s" % fields.Datetime.now(),
             "users": work["users"],
             "models": work["models"],
             "skipped": work["skipped"],
+            "single_company": work["single_company"],
         }
         vals = {
             "state": "done",
             "work": False,
             "progress": False,
             "result_file": base64.b64encode(json.dumps(after).encode()).decode(),
-            "result_filename": f"access_{release.major_version}_{fields.Date.today()}.json",
+            "result_filename": "access_%s_%s.json" % (release.major_version, fields.Date.today()),
             "notes": self._get_count_notes(after),
         }
         before = self._read_before_file()
@@ -257,27 +221,31 @@ class AccessCheck(models.Model):
             vals["notes"] = notes
             for result in ("gained", "lost", "unclear"):
                 found = [change for change in changes if change["result"] == result]
-                vals[f"{result}_count"] = len(found)
+                vals[result + "_count"] = len(found)
                 if result != "unclear":
-                    vals[f"{result}_users"] = len({change["login"] for change in found})
+                    vals[result + "_users"] = len({change["login"] for change in found})
             if len(changes) > MAX_LINES:
                 order = {"gained": 0, "lost": 1, "unclear": 2}
                 changes.sort(key=lambda change: order[change["result"]])
-                vals["notes"] += f"\nThe list shows the first {MAX_LINES} of {len(changes)} changes."
-            self.env["access.check.line"].create([
-                {**change, "check_id": self.id} for change in changes[:MAX_LINES]
-            ])
+                vals["notes"] += "\nThe list shows the first %s of %s changes." % (MAX_LINES, len(changes))
+            lines = [dict(change, check_id=self.id) for change in changes[:MAX_LINES]]
+            Line = self.env["access.check.line"]
+            if release.version_info[0] >= 12:
+                Line.create(lines)
+            else:  # Odoo 10 and 11 create one record at a time
+                for line in lines:
+                    Line.create(line)
         self.write(vals)
 
     def _get_count_notes(self, after):
-        notes = [f"Counted {len(after['users'])} users and {len(after['models'])} models."]
+        notes = ["Counted %s users and %s models." % (len(after["users"]), len(after["models"]))]
         for reason, text in (
             ("python", "Not counted, access is decided by Python code"),
             ("error", "Not counted, a permission failed (see the server log)"),
         ):
             names = sorted(name for name, why in after["skipped"].items() if why == reason)
             if names:
-                notes.append(f"{text}: {', '.join(names)}")
+                notes.append("%s: %s" % (text, ", ".join(names)))
         return "\n".join(notes)
 
     def _read_before_file(self):
@@ -286,18 +254,33 @@ class AccessCheck(models.Model):
         if not value:
             return None
         try:
-            data = json.loads(access_reader.file_content(value))
-            valid = data["format"] == FILE_FORMAT and data["format_version"] == FILE_VERSION
-            valid = valid and all(isinstance(login, str) for login in data["users"])
-            valid = valid and isinstance(data["skipped"], dict) and isinstance(data["odoo_version"], str)
-            for entry in data["models"].values():
-                valid = valid and type(entry["max_id"]) is int and type(entry["total"]) is int
-                for index, counts in entry["users"].items():
-                    valid = valid and 0 <= int(index) < len(data["users"]) and len(counts) == 4
-                    valid = valid and all(v is None or isinstance(v, int) for v in counts)
-        except (ValueError, KeyError, TypeError, AttributeError, binascii.Error):
+            data = json.loads(access_reader.file_content(value).decode("utf-8"))
+            valid = self._is_valid_file(data)
+        except (ValueError, KeyError, TypeError, AttributeError):
             valid = False
         if not valid:
             raise UserError(_(
                 "This file was not made by Access Before and After, or it is damaged."))
         return data
+
+    def _is_valid_file(self, data):
+        def is_number(value):
+            return isinstance(value, numbers.Integral) and not isinstance(value, bool)
+
+        text = type(u"")
+        if data["format"] != FILE_FORMAT or data["format_version"] != FILE_VERSION:
+            return False
+        logins = data["users"] + data.get("single_company", [])
+        if not all(isinstance(value, text) for value in logins + [data["odoo_version"]]):
+            return False
+        if not isinstance(data["skipped"], dict):
+            return False
+        for entry in data["models"].values():
+            if not is_number(entry["max_id"]) or not is_number(entry["total"]):
+                return False
+            for index, counts in entry["users"].items():
+                if not 0 <= int(index) < len(data["users"]) or len(counts) != 4:
+                    return False
+                if not all(v is None or isinstance(v, numbers.Integral) for v in counts):
+                    return False
+        return True
