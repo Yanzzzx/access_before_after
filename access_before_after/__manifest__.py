@@ -6,6 +6,7 @@
     "category": "Administration",
     "author": "Yan Reis",
     "website": "https://github.com/Yanzzzx/access_before_after",
+    "support": "yan@yanreis.dev.br",
     "license": "LGPL-3",
     "depends": ["base", "web"],
     "data": [
