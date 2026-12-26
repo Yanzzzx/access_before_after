@@ -1,0 +1,469 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* access_before_after
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 13.0-20221005\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 03:58+0000\n"
+"PO-Revision-Date: 2026-12-26 03:58+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "%(done)s of %(total)s types of record counted"
+msgstr "%(done)s de %(total)s tipos de registro contados"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "%s of %s"
+msgstr "%s de %s"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "%s types of record could not be compared. They are listed below."
+msgstr "No se pudieron comparar %s tipos de registro. Se muestran más abajo."
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid ""
+"%s types of record were empty in the first count. For them, only the "
+"permission was compared, not the number of records."
+msgstr ""
+"%s tipos de registro estaban vacíos en el primer conteo. En ellos solo se "
+"comparó el permiso, no la cantidad de registros."
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid ". The work is saved. Click Continue until it is done."
+msgstr ". El trabajo está guardado. Haga clic en Continuar hasta terminar."
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid ""
+"1. On the old database, leave the file empty, click Count access and "
+"download the result file."
+msgstr ""
+"1. En la base de datos antigua, deje el archivo vacío, haga clic en Contar "
+"accesos y descargue el archivo de resultado."
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "2. On the new database, add that file here and click Count access."
+msgstr ""
+"2. En la base de datos nueva, agregue ese archivo aquí y haga clic en Contar"
+" accesos."
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "A permission of these failed. See the server log"
+msgstr "Un permiso de estos falló. Consulte el registro del servidor"
+
+#. module: access_before_after
+#: model:ir.actions.act_window,name:access_before_after.access_check_action
+#: model:ir.ui.menu,name:access_before_after.access_check_menu
+msgid "Access Before and After"
+msgstr "Acceso Antes y Después"
+
+#. module: access_before_after
+#: model:ir.model,name:access_before_after.model_access_check_line
+msgid "Access Change"
+msgstr "Cambio de acceso"
+
+#. module: access_before_after
+#: model:ir.model,name:access_before_after.model_access_check
+msgid "Access Check"
+msgstr "Verificación de acceso"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "Access changes"
+msgstr "Cambios de acceso"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__operation
+msgid "Action"
+msgstr "Acción"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__after
+msgid "After"
+msgstr "Después"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "All %s"
+msgstr "Todos (%s)"
+
+#. module: access_before_after
+#: model:ir.model.fields,help:access_before_after.field_access_check__include_portal
+msgid ""
+"Also count portal users and the public website visitor. This can take long "
+"if you have many portal users."
+msgstr ""
+"Cuenta también los usuarios del portal y el visitante público del sitio web."
+" Puede tardar si hay muchos usuarios del portal."
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__before
+msgid "Before"
+msgstr "Antes"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__before_filename
+msgid "Before Filename"
+msgstr "Nombre del archivo anterior"
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__operation__write
+msgid "Change"
+msgstr "Modificar"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__check_id
+msgid "Check"
+msgstr "Verificación"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "Compared Odoo %s with Odoo %s: %s users and %s types of record."
+msgstr ""
+"Comparación de Odoo %s con Odoo %s: %s usuarios y %s tipos de registro."
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Continue"
+msgstr "Continuar"
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Count access"
+msgstr "Contar accesos"
+
+#. module: access_before_after
+#: model_terms:ir.actions.act_window,help:access_before_after.access_check_action
+msgid "Count access before your upgrade"
+msgstr "Cuente los accesos antes de la actualización"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "Counted %s users and %s types of record."
+msgstr "Conteo de %s usuarios y %s tipos de registro."
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check__state__counting
+msgid "Counting"
+msgstr "Contando"
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__operation__create
+msgid "Create"
+msgstr "Crear"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__create_uid
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__create_date
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__operation__unlink
+msgid "Delete"
+msgstr "Eliminar"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__display_name
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check__state__done
+msgid "Done"
+msgstr "Hecho"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid ""
+"Download the result file and keep it. You will add it on the new database."
+msgstr ""
+"Descargue y guarde el archivo de resultado. Lo agregará en la base de datos "
+"nueva."
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__before_file
+msgid "File from the old database"
+msgstr "Archivo de la base de datos antigua"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__gained_count
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__result__gained
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Gained"
+msgstr "Ganó"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__id
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid ""
+"In Odoo 12 and older, a user works in one company at a time. These users "
+"have more than one company, so it can be normal that they gained access: %s"
+msgstr ""
+"En Odoo 12 y anteriores, un usuario trabaja en una empresa a la vez. Estos "
+"usuarios tienen más de una empresa, por lo que puede ser normal que hayan "
+"ganado acceso: %s"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__include_portal
+msgid "Include portal and public users"
+msgstr "Incluir usuarios del portal y público"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check____last_update
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line____last_update
+msgid "Last Modified on"
+msgstr "Última modificación el"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__write_uid
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__write_date
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: access_before_after
+#: model:ir.model.fields,help:access_before_after.field_access_check__before_file
+msgid ""
+"Leave empty on the old database. On the new database, add the file that you "
+"downloaded from the old one."
+msgstr ""
+"Déjelo vacío en la base de datos antigua. En la nueva, agregue el archivo "
+"que descargó de la antigua."
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__line_ids
+msgid "Line"
+msgstr "Línea"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__login
+msgid "Login"
+msgstr "Inicio de sesión"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__lost_count
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__result__lost
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Lost"
+msgstr "Perdió"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check__state__draft
+msgid "New"
+msgstr "Nuevo"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "No access"
+msgstr "Sin acceso"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__details
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Not compared"
+msgstr "No comparados"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__notes
+msgid "Notes"
+msgstr "Notas"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "Only a Settings administrator can count access."
+msgstr "Solo un administrador de Ajustes puede contar accesos."
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__progress
+msgid "Progress"
+msgstr "Progreso"
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__operation__read
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+msgid "Read"
+msgstr "Leer"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__model_name
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+msgid "Record type"
+msgstr "Tipo de registro"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__result
+msgid "Result"
+msgstr "Resultado"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__result_filename
+msgid "Result Filename"
+msgstr "Nombre del archivo de resultado"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__result_file
+msgid "Result file"
+msgstr "Archivo de resultado"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__size
+msgid "Size"
+msgstr "Tamaño"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__state
+msgid "State"
+msgstr "Estado"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__model
+msgid "Technical name"
+msgstr "Nombre técnico"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "The list shows the first %s of %s changes."
+msgstr "La lista muestra los primeros %s de %s cambios."
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "Their access is decided by program code, not by permissions"
+msgstr "El acceso a estos lo decide el código del programa, no los permisos"
+
+#. module: access_before_after
+#: model_terms:ir.actions.act_window,help:access_before_after.access_check_action
+msgid "Then count again on the new database to see who gained or lost access."
+msgstr ""
+"Luego cuente de nuevo en la base de datos nueva para ver quién ganó o perdió"
+" acceso."
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid ""
+"These users were not compared, because they do not exist or are inactive in "
+"this database: %s"
+msgstr ""
+"Estos usuarios no se compararon, porque no existen o están inactivos en esta"
+" base de datos: %s"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "They exist only in the old database"
+msgstr "Existen solo en la base de datos antigua"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "They exist only in this database"
+msgstr "Existen solo en esta base de datos"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "This check is done. Create a new one to count again."
+msgstr "Esta verificación ya terminó. Cree una nueva para contar de nuevo."
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "This file was not made by Access Before and After, or it is damaged."
+msgstr ""
+"Este archivo no fue generado por Acceso Antes y Después o está dañado."
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid ""
+"This only reads your data. It does not change any permission or record."
+msgstr "El módulo solo lee sus datos. No modifica ningún permiso ni registro."
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__unclear_count
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__result__unclear
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Unclear"
+msgstr "Dudoso"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__user_name
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+msgid "User"
+msgstr "Usuario"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__gained_users
+msgid "Users who gained access"
+msgstr "Usuarios que ganaron acceso"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__lost_users
+msgid "Users who lost access"
+msgstr "Usuarios que perdieron acceso"
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__work
+msgid "Work"
+msgstr "Trabajo"
+
+#. module: access_before_after
+#: code:addons/access_before_after/models/access_check.py:0
+#, python-format
+msgid "Yes"
+msgstr "Sí"
