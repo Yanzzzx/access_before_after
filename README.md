@@ -6,6 +6,8 @@ It counts how many records each user can read, change and delete, and if they ca
 
 Free, LGPL-3, for every version from Odoo 10 to Odoo 20. Count on your old version, whichever it is, and compare on the new one.
 
+The screens are in English, Brazilian Portuguese and Spanish. Each user sees the language of their Odoo profile.
+
 ## Why
 
 Odoo 20 replaced access rights and record rules with one model, `ir.access`. Permissions from different groups now add up.
