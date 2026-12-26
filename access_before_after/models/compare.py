@@ -6,7 +6,8 @@ OPERATIONS = ("read", "write", "unlink", "create")
 def compare_file(before, after):
     """Return (changes, report).
 
-    ``changes`` has only what is different. ``report`` says how much was
+    ``changes`` has only what is different, with "before" and "after" as
+    (count, total). ``report`` says how much was
     compared and what could not be compared.
     """
     changes = []
@@ -28,8 +29,8 @@ def compare_file(before, after):
                         "login": login,
                         "model": name,
                         "operation": operation,
-                        "before": to_text(a, old["total"]),
-                        "after": to_text(b, new["total"]),
+                        "before": (a, old["total"]),
+                        "after": (b, new["total"]),
                         "size": abs((b or 0) - (a or 0)) if operation != "create" else 0,
                         "result": result,
                     })
@@ -58,17 +59,6 @@ def compare_count(before, after, total_before, total_after):
     if (moved < 0 and total_moved <= moved) or (moved > 0 and total_moved >= moved):
         return "unclear"
     return "gained" if moved > 0 else "lost"
-
-
-def to_text(count, total):
-    """Return a count that people can read, for example "12 of 48"."""
-    if count is None:
-        return "No access"
-    if count is True:
-        return "Yes"
-    if total > 1 and count == total:
-        return "All %s" % total
-    return "%s of %s" % (count, total) if total else "0"
 
 
 def get_report(before, after, logins, shared_models):
