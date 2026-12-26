@@ -1,0 +1,449 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* access_before_after
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 03:57+0000\n"
+"PO-Revision-Date: 2026-12-26 03:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "%(done)s of %(total)s types of record counted"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "%s of %s"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "%s types of record could not be compared. They are listed below."
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid ""
+"%s types of record were empty in the first count. For them, only the "
+"permission was compared, not the number of records."
+msgstr ""
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid ". The work is saved. Click Continue until it is done."
+msgstr ""
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid ""
+"1. On the old database, leave the file empty, click Count access and "
+"download the result file."
+msgstr ""
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "2. On the new database, add that file here and click Count access."
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "A permission of these failed. See the server log"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.actions.act_window,name:access_before_after.access_check_action
+#: model:ir.module.module,shortdesc:base.module_access_before_after
+#: model:ir.ui.menu,name:access_before_after.access_check_menu
+msgid "Access Before and After"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model,name:access_before_after.model_access_check_line
+msgid "Access Change"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model,name:access_before_after.model_access_check
+msgid "Access Check"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "Access changes"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__operation
+msgid "Action"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__after
+msgid "After"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "All %s"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,help:access_before_after.field_access_check__include_portal
+msgid ""
+"Also count portal users and the public website visitor. This can take long "
+"if you have many portal users."
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__before
+msgid "Before"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__before_filename
+msgid "Before Filename"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__operation__write
+msgid "Change"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__check_id
+msgid "Check"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "Compared Odoo %s with Odoo %s: %s users and %s types of record."
+msgstr ""
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Continue"
+msgstr ""
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Count access"
+msgstr ""
+
+#. module: access_before_after
+#: model_terms:ir.actions.act_window,help:access_before_after.access_check_action
+msgid "Count access before your upgrade"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.module.module,summary:base.module_access_before_after
+msgid ""
+"Count what each user can read, change, create and delete before an upgrade, "
+"then see who gained or lost access after it."
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "Counted %s users and %s types of record."
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check__state__counting
+msgid "Counting"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__operation__create
+msgid "Create"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__create_uid
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__create_date
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__operation__unlink
+msgid "Delete"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__display_name
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check__state__done
+msgid "Done"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid ""
+"Download the result file and keep it. You will add it on the new database."
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__before_file
+msgid "File from the old database"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__gained_count
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__result__gained
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Gained"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__id
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__id
+msgid "ID"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid ""
+"In Odoo 12 and older, a user works in one company at a time. These users "
+"have more than one company, so it can be normal that they gained access: %s"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__include_portal
+msgid "Include portal and public users"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__write_uid
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__write_date
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,help:access_before_after.field_access_check__before_file
+msgid ""
+"Leave empty on the old database. On the new database, add the file that you "
+"downloaded from the old one."
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__line_ids
+msgid "Line"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__login
+msgid "Login"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__lost_count
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__result__lost
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Lost"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__name
+msgid "Name"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check__state__draft
+msgid "New"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "No access"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__details
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Not compared"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__notes
+msgid "Notes"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "Only a Settings administrator can count access."
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__progress
+msgid "Progress"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__operation__read
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+msgid "Read"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__model_name
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+msgid "Record type"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__result
+msgid "Result"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__result_filename
+msgid "Result Filename"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__result_file
+msgid "Result file"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__size
+msgid "Size"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__state
+msgid "State"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__model
+msgid "Technical name"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "The list shows the first %s of %s changes."
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "Their access is decided by program code, not by permissions"
+msgstr ""
+
+#. module: access_before_after
+#: model_terms:ir.actions.act_window,help:access_before_after.access_check_action
+msgid "Then count again on the new database to see who gained or lost access."
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid ""
+"These users were not compared, because they do not exist or are inactive in "
+"this database: %s"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "They exist only in the old database"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "They exist only in this database"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "This check is done. Create a new one to count again."
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "This file was not made by Access Before and After, or it is damaged."
+msgstr ""
+
+#. module: access_before_after
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid ""
+"This only reads your data. It does not change any permission or record."
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__unclear_count
+#: model:ir.model.fields.selection,name:access_before_after.selection__access_check_line__result__unclear
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_view_form
+msgid "Unclear"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check_line__user_name
+#: model_terms:ir.ui.view,arch_db:access_before_after.access_check_line_view_search
+msgid "User"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__gained_users
+msgid "Users who gained access"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__lost_users
+msgid "Users who lost access"
+msgstr ""
+
+#. module: access_before_after
+#: model:ir.model.fields,field_description:access_before_after.field_access_check__work
+msgid "Work"
+msgstr ""
+
+#. module: access_before_after
+#. odoo-python
+#: code:addons/access_before_after/models/access_check.py:0
+msgid "Yes"
+msgstr ""
