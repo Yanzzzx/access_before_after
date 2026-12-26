@@ -231,17 +231,19 @@ class AccessCheck(models.Model):
             if len(changes) > MAX_LINES:
                 order = {"gained": 0, "lost": 1, "unclear": 2}
                 changes.sort(key=lambda change: order[change["result"]])
-                vals["notes"] += "\nThe list shows the first %s of %s changes." % (MAX_LINES, len(changes))
+                vals["notes"] += "\n" + _(
+                    "The list shows the first %s of %s changes.") % (MAX_LINES, len(changes))
             names = self._get_user_names(after["users"])
-            lines = [
-                dict(
+            lines = []
+            for change in changes[:MAX_LINES]:
+                lines.append(dict(
                     change,
                     check_id=self.id,
+                    before=self._get_count_text(*change["before"]),
+                    after=self._get_count_text(*change["after"]),
                     user_name=names.get(change["login"], change["login"]),
                     model_name=labels.get(change["model"], change["model"]),
-                )
-                for change in changes[:MAX_LINES]
-            ]
+                ))
             Line = self.env["access.check.line"]
             if release.version_info[0] >= 12:
                 Line.create(lines)
@@ -252,10 +254,10 @@ class AccessCheck(models.Model):
             report = {"python": [], "error": []}
             for name, reason in after["skipped"].items():
                 report[reason].append(name)
-            vals["notes"] = (
-                "Counted %s users and %s types of record.\n"
-                "Download the result file and keep it. You will add it on the new database."
-                % (len(after["users"]), len(after["models"])))
+            vals["notes"] = "\n".join([
+                _("Counted %s users and %s types of record.") % (len(after["users"]), len(after["models"])),
+                _("Download the result file and keep it. You will add it on the new database."),
+            ])
             vals["details"] = self._get_details(report, after["labels"])
         self.write(vals)
 
@@ -272,24 +274,36 @@ class AccessCheck(models.Model):
             for user in users
         }
 
+    def _get_count_text(self, count, total):
+        """Return a count that people can read, for example "12 of 48"."""
+        if count is None:
+            return _("No access")
+        if count is True:
+            return _("Yes")
+        if total > 1 and count == total:
+            return _("All %s") % total
+        return _("%s of %s") % (count, total) if total else "0"
+
     def _get_notes(self, before, after, report):
         """Return the summary, in words for people who do not know the code."""
-        notes = ["Compared Odoo %s with Odoo %s: %s users and %s types of record." % (
+        notes = [_("Compared Odoo %s with Odoo %s: %s users and %s types of record.") % (
             before["odoo_version"], after["odoo_version"], report["users"], report["models"])]
         if report["empty"]:
-            notes.append(
+            notes.append(_(
                 "%s types of record were empty in the first count. For them, only the permission "
-                "was compared, not the number of records." % report["empty"])
+                "was compared, not the number of records.") % report["empty"])
         skipped = sum(len(report[key]) for key in ("only_old", "only_new", "python", "error"))
         if skipped:
-            notes.append("%s types of record could not be compared. They are listed below." % skipped)
+            notes.append(_("%s types of record could not be compared. They are listed below.") % skipped)
         if report["missing_users"]:
-            notes.append(u"These users were not compared, because they do not exist or are inactive "
-                         u"in this database: %s" % ", ".join(report["missing_users"]))
+            notes.append(_(
+                "These users were not compared, because they do not exist or are inactive "
+                "in this database: %s") % ", ".join(report["missing_users"]))
         if report["company_users"]:
-            notes.append(u"In Odoo 12 and older, a user works in one company at a time. These users have "
-                         u"more than one company, so it can be normal that they gained access: %s"
-                         % ", ".join(report["company_users"]))
+            notes.append(_(
+                "In Odoo 12 and older, a user works in one company at a time. These users have "
+                "more than one company, so it can be normal that they gained access: %s")
+                % ", ".join(report["company_users"]))
         return "\n".join(notes)
 
     def _get_details(self, report, labels):
@@ -298,13 +312,15 @@ class AccessCheck(models.Model):
             label = labels.get(name, name)
             return name if label == name else u"%s (%s)" % (label, name)
 
+        # Translate here: in old versions _() needs "self" in the same function.
+        reasons = [
+            ("only_old", _("They exist only in the old database")),
+            ("only_new", _("They exist only in this database")),
+            ("python", _("Their access is decided by program code, not by permissions")),
+            ("error", _("A permission of these failed. See the server log")),
+        ]
         parts = []
-        for key, text in (
-            ("only_old", "They exist only in the old database"),
-            ("only_new", "They exist only in this database"),
-            ("python", "Their access is decided by program code, not by permissions"),
-            ("error", "A permission of these failed. See the server log"),
-        ):
+        for key, text in reasons:
             if report.get(key):
                 parts.append(u"%s:\n%s" % (text, ", ".join(sorted(to_text(name) for name in report[key]))))
         return "\n\n".join(parts)
