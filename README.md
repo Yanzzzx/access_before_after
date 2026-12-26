@@ -18,7 +18,7 @@ Example: a user is in group A, which can read all documents, and in group B, whi
 |---|---|---|
 | Documents the user can read | 3 of 10 | 10 of 10 |
 
-The rule of group B limited the user in Odoo 10 to 19. In Odoo 20 it does not. The conversion tool of Odoo writes a warning in the log for this case and changes nothing. Nobody sees an error on the screen.
+The rule of group B limited the user in Odoo 10 to 19. In Odoo 20 it does not. The conversion tool of Odoo changes nothing here. It warns only when the access right and the rule are both in the old format. Nobody sees an error on the screen.
 
 This is what the module shows. Ana could read 12 sales orders and now she can read all 48:
 
