@@ -4,7 +4,11 @@ OPERATIONS = ("read", "write", "unlink", "create")
 
 
 def compare_file(before, after):
-    """Return (changes, notes). ``changes`` has only what is different."""
+    """Return (changes, report).
+
+    ``changes`` has only what is different. ``report`` says how much was
+    compared and what could not be compared.
+    """
     changes = []
     old_index = {login: str(i) for i, login in enumerate(before["users"])}
     new_index = {login: str(i) for i, login in enumerate(after["users"])}
@@ -24,12 +28,12 @@ def compare_file(before, after):
                         "login": login,
                         "model": name,
                         "operation": operation,
-                        "before": to_text(a),
-                        "after": to_text(b),
-                        "difference": int(b or 0) - int(a or 0) if operation != "create" else 0,
+                        "before": to_text(a, old["total"]),
+                        "after": to_text(b, new["total"]),
+                        "size": abs((b or 0) - (a or 0)) if operation != "create" else 0,
                         "result": result,
                     })
-    return changes, get_notes(before, after, logins, shared_models)
+    return changes, get_report(before, after, logins, shared_models)
 
 
 def compare_count(before, after, total_before, total_after):
@@ -56,39 +60,32 @@ def compare_count(before, after, total_before, total_after):
     return "gained" if moved > 0 else "lost"
 
 
-def to_text(count):
+def to_text(count, total):
+    """Return a count that people can read, for example "12 of 48"."""
     if count is None:
         return "No access"
-    return "Yes" if count is True else str(count)
+    if count is True:
+        return "Yes"
+    if total > 1 and count == total:
+        return "All %s" % total
+    return "%s of %s" % (count, total) if total else "0"
 
 
-def get_notes(before, after, logins, shared_models):
-    notes = [
-        "Compared Odoo %s with Odoo %s: %s users and %s models." % (
-            before["odoo_version"], after["odoo_version"], len(logins), len(shared_models))
-    ]
-
-    def add(text, names):
-        if names:
-            notes.append("%s (%s): %s" % (text, len(names), ", ".join(sorted(names))))
-
-    add("Users not compared, missing or inactive in this database",
-        set(before["users"]) - set(logins))
-    add("Models not compared, only in the old database",
-        set(before["models"]) - set(after["models"]) - set(after["skipped"]))
-    add("Models not compared, only in this database",
-        {name for name, why in after["skipped"].items() if why == "missing"})
+def get_report(before, after, logins, shared_models):
     skipped = dict(before["skipped"], **after["skipped"])
-    add("Models not compared, access is decided by Python code",
-        {name for name, why in skipped.items() if why == "python"})
-    add("Models not compared, a permission failed (see the server log)",
-        {name for name, why in skipped.items() if why == "error"})
-    if not after.get("single_company"):
-        add("In Odoo 12 and older, a user works in one company at a time. These users have more than "
-            "one company, so it can be normal that they gained access",
-            set(before.get("single_company", [])) & set(logins))
-    empty = sum(1 for name in shared_models if not before["models"][name]["total"])
-    if empty:
-        notes.append("%s models had no records in the first count. For them, only the permission "
-                     "itself was compared, not the number of records." % empty)
-    return "\n".join(notes)
+
+    def skipped_for(reason):
+        return sorted(name for name, why in skipped.items() if why == reason)
+
+    companies = set() if after.get("single_company") else set(before.get("single_company", []))
+    return {
+        "users": len(logins),
+        "models": len(shared_models),
+        "missing_users": sorted(set(before["users"]) - set(logins)),
+        "company_users": sorted(companies & set(logins)),
+        "empty": sum(1 for name in shared_models if not before["models"][name]["total"]),
+        "only_old": sorted(set(before["models"]) - set(after["models"]) - set(after["skipped"])),
+        "only_new": skipped_for("missing"),
+        "python": skipped_for("python"),
+        "error": skipped_for("error"),
+    }
