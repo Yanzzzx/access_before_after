@@ -6,22 +6,22 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_count" type="object" string="Count access" class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_count" type="object" string="Continue" class="btn-primary" invisible="state != 'counting'"/>
+                    <button name="action_count" type="object" string="Count access" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_count" type="object" string="Continue" class="btn-primary" attrs="{'invisible': [('state', '!=', 'counting')]}"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <div class="alert alert-info" role="alert" invisible="state != 'counting'">
+                    <div class="alert alert-info" role="alert" attrs="{'invisible': [('state', '!=', 'counting')]}">
                         <field name="progress" readonly="1"/>. The work is saved. Click Continue until it is done.
                     </div>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_lines" type="object" class="oe_stat_button" context="{'result': 'gained'}" invisible="state != 'done' or not before_file">
+                        <button name="action_open_lines" type="object" class="oe_stat_button" context="{'result': 'gained'}" attrs="{'invisible': ['|', ('state', '!=', 'done'), ('before_file', '=', False)]}">
                             <field name="gained_count" widget="statinfo" string="Gained"/>
                         </button>
-                        <button name="action_open_lines" type="object" class="oe_stat_button" context="{'result': 'lost'}" invisible="state != 'done' or not before_file">
+                        <button name="action_open_lines" type="object" class="oe_stat_button" context="{'result': 'lost'}" attrs="{'invisible': ['|', ('state', '!=', 'done'), ('before_file', '=', False)]}">
                             <field name="lost_count" widget="statinfo" string="Lost"/>
                         </button>
-                        <button name="action_open_lines" type="object" class="oe_stat_button" context="{'result': 'unclear'}" invisible="state != 'done' or not before_file">
+                        <button name="action_open_lines" type="object" class="oe_stat_button" context="{'result': 'unclear'}" attrs="{'invisible': ['|', ('state', '!=', 'done'), ('before_file', '=', False)]}">
                             <field name="unclear_count" widget="statinfo" string="Unclear"/>
                         </button>
                     </div>
@@ -31,22 +31,22 @@
                     <group>
                         <group>
                             <field name="before_filename" invisible="1"/>
-                            <field name="before_file" filename="before_filename" readonly="state != 'draft'"/>
-                            <field name="include_portal" readonly="state != 'draft'" invisible="before_file"/>
+                            <field name="before_file" filename="before_filename" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="include_portal" attrs="{'readonly': [('state', '!=', 'draft')], 'invisible': [('before_file', '!=', False)]}"/>
                         </group>
-                        <group invisible="state != 'done'">
+                        <group attrs="{'invisible': [('state', '!=', 'done')]}">
                             <field name="result_filename" invisible="1"/>
                             <field name="result_file" filename="result_filename"/>
-                            <field name="gained_users" invisible="not before_file"/>
-                            <field name="lost_users" invisible="not before_file"/>
+                            <field name="gained_users" attrs="{'invisible': [('before_file', '=', False)]}"/>
+                            <field name="lost_users" attrs="{'invisible': [('before_file', '=', False)]}"/>
                         </group>
                     </group>
-                    <div invisible="state != 'draft'" class="text-muted">
+                    <div class="text-muted" attrs="{'invisible': [('state', '!=', 'draft')]}">
                         <p>1. On the old database, leave the file empty, click Count access and download the result file.</p>
                         <p>2. On the new database, add that file here and click Count access.</p>
                         <p>This only reads your data. It does not change any permission or record.</p>
                     </div>
-                    <field name="notes" invisible="not notes"/>
+                    <field name="notes" attrs="{'invisible': [('notes', '=', False)]}"/>
                 </sheet>
             </form>
         </field>
