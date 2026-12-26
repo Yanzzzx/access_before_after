@@ -5,6 +5,7 @@
     "version": "20.0.1.0.0",
     "category": "Administration",
     "author": "Yan Reis",
+    "website": "https://github.com/Yanzzzx/access_before_after",
     "license": "LGPL-3",
     "depends": ["base", "web"],
     "data": [
