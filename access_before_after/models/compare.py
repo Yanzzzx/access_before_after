@@ -64,13 +64,13 @@ def to_text(count):
 
 def get_notes(before, after, logins, shared_models):
     notes = [
-        f"Compared Odoo {before['odoo_version']} with Odoo {after['odoo_version']}: "
-        f"{len(logins)} users and {len(shared_models)} models."
+        "Compared Odoo %s with Odoo %s: %s users and %s models." % (
+            before["odoo_version"], after["odoo_version"], len(logins), len(shared_models))
     ]
 
     def add(text, names):
         if names:
-            notes.append(f"{text} ({len(names)}): {', '.join(sorted(names))}")
+            notes.append("%s (%s): %s" % (text, len(names), ", ".join(sorted(names))))
 
     add("Users not compared, missing or inactive in this database",
         set(before["users"]) - set(logins))
@@ -78,13 +78,17 @@ def get_notes(before, after, logins, shared_models):
         set(before["models"]) - set(after["models"]) - set(after["skipped"]))
     add("Models not compared, only in this database",
         {name for name, why in after["skipped"].items() if why == "missing"})
-    skipped = {**before["skipped"], **after["skipped"]}
+    skipped = dict(before["skipped"], **after["skipped"])
     add("Models not compared, access is decided by Python code",
         {name for name, why in skipped.items() if why == "python"})
     add("Models not compared, a permission failed (see the server log)",
         {name for name, why in skipped.items() if why == "error"})
+    if not after.get("single_company"):
+        add("In Odoo 12 and older, a user works in one company at a time. These users have more than "
+            "one company, so it can be normal that they gained access",
+            set(before.get("single_company", [])) & set(logins))
     empty = sum(1 for name in shared_models if not before["models"][name]["total"])
     if empty:
-        notes.append(f"{empty} models had no records in the first count. For them, only the "
-                     "permission itself was compared, not the number of records.")
+        notes.append("%s models had no records in the first count. For them, only the permission "
+                     "itself was compared, not the number of records." % empty)
     return "\n".join(notes)
