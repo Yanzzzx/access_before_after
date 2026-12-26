@@ -1,5 +1,5 @@
-"""Read the permissions of a user. This is the only file that depends on the
-Odoo version.
+"""Read the permissions of a user, for Odoo 17 to 20. This is the only Python
+file that depends on the Odoo version.
 
 Odoo 17 to 19 have two models: ir.model.access (which operations a group may
 do) and ir.rule (on which records). Odoo 20 has one model, ir.access. In every
@@ -12,6 +12,7 @@ Nothing in this file writes to the database.
 import base64
 
 from odoo.models import BaseModel
+from odoo.tools import SQL
 
 try:
     from odoo.fields import Domain
@@ -140,3 +141,67 @@ def _is_shareable_condition(model, path, operator, value):
     # A text value on a relation starts a name search, which can depend on the user.
     allowed = (int, type(None)) if field.relational else (int, float, str, type(None))
     return all(isinstance(item, allowed) for item in (value if is_collection else [value]))
+
+
+def flush(env):
+    """Write pending changes to the database, so SQL queries can see them."""
+    env.flush_all()
+
+
+def savepoint(env):
+    """Return a savepoint that does not trigger pending writes of other modules."""
+    return env.cr.savepoint(flush=False)
+
+
+def get_max_id(model):
+    model.env.cr.execute(SQL("SELECT MAX(id) FROM %s", SQL.identifier(model._table)))
+    return model.env.cr.fetchone()[0] or 0
+
+
+def get_single_company_users(users):
+    """Only needed before Odoo 13. See the reader of those versions."""
+    return []
+
+
+def count_all(model, max_id, cache):
+    """Return how many records exist up to ``max_id``, archived ones included."""
+    return _count_records(model.sudo(), ALL_RECORDS, max_id, cache)
+
+
+def count_user(model, max_id, cache):
+    """Return [read, write, unlink, create] for the user of ``model.env``.
+
+    None means no permission. ``cache`` lives as long as we count one model.
+    """
+    result = []
+    own = []  # domains that depend on this user, with their counts
+    for operation in OPERATIONS:
+        domain = access_domain(model, operation)
+        if domain is None:
+            result.append(None)
+        elif operation == "create":
+            result.append(True)
+        elif is_shareable(model, domain):
+            result.append(_count_records(model.sudo(), domain, max_id, cache))
+        else:
+            count = next((number for known, number in own if known == domain), None)
+            if count is None:
+                count = _count_records(model.sudo(), domain, max_id)
+                own.append((domain, count))
+            result.append(count)
+    return result
+
+
+def _count_records(model, domain, max_id, cache=None):
+    """Count records. ``model`` must be in sudo mode: the permission of the
+    user is already in the domain.
+    """
+    key = repr(domain)
+    if cache is not None and key in cache:
+        return cache[key]
+    # search_count() does the same, but some models change it for the screen.
+    # In Odoo 17 and 18, ir.ui.menu uses it to hide menus from each user.
+    number = len(model.with_context(active_test=False)._search(up_to_id(domain, max_id)))
+    if cache is not None:
+        cache[key] = number
+    return number
