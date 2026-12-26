@@ -20,19 +20,28 @@ Example: a user is in group A, which can read all documents, and in group B, whi
 
 The rule of group B limited the user in Odoo 10 to 19. In Odoo 20 it does not. The conversion tool of Odoo changes nothing here. It warns only when the access right and the rule are both in the old format. Nobody sees an error on the screen.
 
+Two cases with numbers, how to find them with a short script, and how to fix them: [Odoo 20 upgrade: users can see more records than before](https://yanreis.dev.br/odoo-20-access-rights/).
+
 This is what the module shows. Ana could read 12 sales orders and now she can read all 48:
 
 ![Users who gained access, with the number of records before and after](access_before_after/static/description/result.png)
 
 ## How to use
 
-1. Install the module on the old database (use the branch of your version, for example `14.0`).
-2. Open Settings, Users & Companies, Access Before and After. Click New, then Count access.
-3. Download the result file.
-4. Upgrade your database.
-5. Install the module on the new database (branch of the new version).
-6. Click New, add the file from step 3 and click Count access.
-7. Open Gained, Lost or Unclear to see the changes by user.
+Work on a copy, not on the database people are using.
+
+1. Restore a copy of your old database.
+2. Install the module on that copy (use the branch of your version, for example `14.0`).
+3. Open Settings, Users & Companies, Access Before and After. Click New, then Count access.
+4. Download the result file.
+5. Uninstall the module. The file has everything the comparison needs, and the upgrade has one module less to deal with.
+6. Upgrade the copy.
+7. Install the module on the upgraded copy (branch of the new version).
+8. Click New, add the file from step 4 and click Count access.
+9. Open Gained, Lost or Unclear to see the changes by user.
+10. When you finish, you can uninstall the module here too. It removes its own two tables and nothing else.
+
+It does not run on Odoo Online, which does not accept custom modules.
 
 Only Settings administrators can use it.
 
@@ -101,9 +110,9 @@ Portal users and the public website visitor are not counted by default. Select t
 odoo-bin -d test_db -i access_before_after --test-tags /access_before_after --stop-after-init
 ```
 
-The tests pass on Odoo 10 to 20. In each version, the read counts were also checked against the Odoo search, for each user and model of a demo database.
+The tests pass on Odoo 10 to 20. Installing, counting and uninstalling was also checked on copies of demo databases, on 19 and 20. In each version, the read counts were also checked against the Odoo search, for each user and model of a demo database.
 
-It was also tested on databases with demo data, upgraded in place with OpenUpgrade: 17 to 18 and 18 to 19 with CRM and Sales, and 19 to 20 with a small database. For Odoo 10 to 16, the file was compared with a separate Odoo 20 demo database. It was not tested yet with the Odoo upgrade service or with Odoo Enterprise.
+It was also tested on databases with demo data, upgraded in place with OpenUpgrade: 17 to 18 and 18 to 19 with CRM and Sales, and 19 to 20 with a small database. OpenUpgrade for 20 was not finished in December 2026, so that last one needed an adjustment in our lab. For Odoo 10 to 16, the file was compared with a separate Odoo 20 demo database. It was not tested yet with the Odoo upgrade service or with Odoo Enterprise.
 
 ## License
 
