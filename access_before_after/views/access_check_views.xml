@@ -47,6 +47,11 @@
                         <p>This only reads your data. It does not change any permission or record.</p>
                     </div>
                     <field name="notes" invisible="not notes"/>
+                    <notebook invisible="not details">
+                        <page string="Not compared">
+                            <field name="details"/>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
@@ -71,13 +76,13 @@
         <field name="model">access.check.line</field>
         <field name="arch" type="xml">
             <tree create="0" delete="0" edit="0" decoration-danger="result == 'gained'" decoration-muted="result == 'unclear'">
-                <field name="login"/>
-                <field name="model"/>
+                <field name="user_name"/>
+                <field name="model_name"/>
                 <field name="operation"/>
                 <field name="before"/>
                 <field name="after"/>
-                <field name="difference"/>
                 <field name="result"/>
+                <field name="model" optional="hide"/>
             </tree>
         </field>
     </record>
@@ -87,15 +92,16 @@
         <field name="model">access.check.line</field>
         <field name="arch" type="xml">
             <search>
-                <field name="login"/>
+                <field name="user_name"/>
+                <field name="model_name"/>
                 <field name="model"/>
                 <filter name="gained" string="Gained" domain="[('result', '=', 'gained')]"/>
                 <filter name="lost" string="Lost" domain="[('result', '=', 'lost')]"/>
                 <filter name="unclear" string="Unclear" domain="[('result', '=', 'unclear')]"/>
                 <separator/>
                 <filter name="only_read" string="Read" domain="[('operation', '=', 'read')]"/>
-                <filter name="group_login" string="User" context="{'group_by': 'login'}"/>
-                <filter name="group_model" string="Model" context="{'group_by': 'model'}"/>
+                <filter name="group_user" string="User" context="{'group_by': 'user_name'}"/>
+                <filter name="group_model" string="Record type" context="{'group_by': 'model_name'}"/>
             </search>
         </field>
     </record>

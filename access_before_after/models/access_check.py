@@ -57,6 +57,7 @@ class AccessCheck(models.Model):
     # Unfinished work, as JSON. Emptied when the count is done.
     work = fields.Text(readonly=True, copy=False)
     notes = fields.Text(readonly=True, copy=False)
+    details = fields.Text(string="Not compared", readonly=True, copy=False)
     line_ids = fields.One2many("access.check.line", "check_id", readonly=True)
     gained_count = fields.Integer(string="Gained", readonly=True, copy=False)
     lost_count = fields.Integer(string="Lost", readonly=True, copy=False)
@@ -83,7 +84,7 @@ class AccessCheck(models.Model):
             self.write({
                 "state": "counting",
                 "work": json.dumps(work),
-                "progress": _("%(done)s of %(total)s models counted") % {
+                "progress": _("%(done)s of %(total)s types of record counted") % {
                     "done": done, "total": work["model_count"]},
             })
         else:
@@ -98,7 +99,7 @@ class AccessCheck(models.Model):
             "view_mode": "tree",
             "domain": [("check_id", "=", self.id)],
             "context": {
-                "search_default_group_login": 1,
+                "search_default_group_user": 1,
                 "search_default_%s" % self.env.context.get("result", "gained"): 1,
             },
         }
@@ -206,6 +207,7 @@ class AccessCheck(models.Model):
             "models": work["models"],
             "skipped": work["skipped"],
             "single_company": work["single_company"],
+            "labels": self._get_labels(list(work["models"]) + list(work["skipped"])),
         }
         vals = {
             "state": "done",
@@ -213,12 +215,14 @@ class AccessCheck(models.Model):
             "progress": False,
             "result_file": base64.b64encode(json.dumps(after).encode()).decode(),
             "result_filename": "access_%s_%s.json" % (release.major_version, fields.Date.today()),
-            "notes": self._get_count_notes(after),
         }
         before = self._read_before_file()
         if before:
-            changes, notes = compare_file(before, after)
-            vals["notes"] = notes
+            changes, report = compare_file(before, after)
+            labels = dict(before.get("labels", {}), **after["labels"])
+            labels.update(self._get_labels(report["python"] + report["error"]))
+            vals["notes"] = self._get_notes(before, after, report)
+            vals["details"] = self._get_details(report, labels)
             for result in ("gained", "lost", "unclear"):
                 found = [change for change in changes if change["result"] == result]
                 vals[result + "_count"] = len(found)
@@ -228,25 +232,82 @@ class AccessCheck(models.Model):
                 order = {"gained": 0, "lost": 1, "unclear": 2}
                 changes.sort(key=lambda change: order[change["result"]])
                 vals["notes"] += "\nThe list shows the first %s of %s changes." % (MAX_LINES, len(changes))
-            lines = [dict(change, check_id=self.id) for change in changes[:MAX_LINES]]
+            names = self._get_user_names(after["users"])
+            lines = [
+                dict(
+                    change,
+                    check_id=self.id,
+                    user_name=names.get(change["login"], change["login"]),
+                    model_name=labels.get(change["model"], change["model"]),
+                )
+                for change in changes[:MAX_LINES]
+            ]
             Line = self.env["access.check.line"]
             if release.version_info[0] >= 12:
                 Line.create(lines)
             else:  # Odoo 10 and 11 create one record at a time
                 for line in lines:
                     Line.create(line)
+        else:
+            report = {"python": [], "error": []}
+            for name, reason in after["skipped"].items():
+                report[reason].append(name)
+            vals["notes"] = (
+                "Counted %s users and %s types of record.\n"
+                "Download the result file and keep it. You will add it on the new database."
+                % (len(after["users"]), len(after["models"])))
+            vals["details"] = self._get_details(report, after["labels"])
         self.write(vals)
 
-    def _get_count_notes(self, after):
-        notes = ["Counted %s users and %s models." % (len(after["users"]), len(after["models"]))]
-        for reason, text in (
-            ("python", "Not counted, access is decided by Python code"),
-            ("error", "Not counted, a permission failed (see the server log)"),
-        ):
-            names = sorted(name for name, why in after["skipped"].items() if why == reason)
-            if names:
-                notes.append("%s: %s" % (text, ", ".join(names)))
+    def _get_labels(self, names):
+        """Return the name of each model as people see it, like "Sales Order"."""
+        records = self.env["ir.model"].sudo().search([("model", "in", names)])
+        return {record.model: record.name for record in records}
+
+    def _get_user_names(self, logins):
+        users = self.env["res.users"].sudo().with_context(active_test=False).search(
+            [("login", "in", logins)])
+        return {
+            user.login: user.name if user.name == user.login else u"%s (%s)" % (user.name, user.login)
+            for user in users
+        }
+
+    def _get_notes(self, before, after, report):
+        """Return the summary, in words for people who do not know the code."""
+        notes = ["Compared Odoo %s with Odoo %s: %s users and %s types of record." % (
+            before["odoo_version"], after["odoo_version"], report["users"], report["models"])]
+        if report["empty"]:
+            notes.append(
+                "%s types of record were empty in the first count. For them, only the permission "
+                "was compared, not the number of records." % report["empty"])
+        skipped = sum(len(report[key]) for key in ("only_old", "only_new", "python", "error"))
+        if skipped:
+            notes.append("%s types of record could not be compared. They are listed below." % skipped)
+        if report["missing_users"]:
+            notes.append(u"These users were not compared, because they do not exist or are inactive "
+                         u"in this database: %s" % ", ".join(report["missing_users"]))
+        if report["company_users"]:
+            notes.append(u"In Odoo 12 and older, a user works in one company at a time. These users have "
+                         u"more than one company, so it can be normal that they gained access: %s"
+                         % ", ".join(report["company_users"]))
         return "\n".join(notes)
+
+    def _get_details(self, report, labels):
+        """List what was not compared, with the reason."""
+        def to_text(name):
+            label = labels.get(name, name)
+            return name if label == name else u"%s (%s)" % (label, name)
+
+        parts = []
+        for key, text in (
+            ("only_old", "They exist only in the old database"),
+            ("only_new", "They exist only in this database"),
+            ("python", "Their access is decided by program code, not by permissions"),
+            ("error", "A permission of these failed. See the server log"),
+        ):
+            if report.get(key):
+                parts.append(u"%s:\n%s" % (text, ", ".join(sorted(to_text(name) for name in report[key]))))
+        return "\n\n".join(parts)
 
     def _read_before_file(self):
         """Return the content of the old file, or None if there is no file."""
@@ -270,7 +331,7 @@ class AccessCheck(models.Model):
         text = type(u"")
         if data["format"] != FILE_FORMAT or data["format_version"] != FILE_VERSION:
             return False
-        logins = data["users"] + data.get("single_company", [])
+        logins = data["users"] + data.get("single_company", []) + list(data.get("labels", {}).values())
         if not all(isinstance(value, text) for value in logins + [data["odoo_version"]]):
             return False
         if not isinstance(data["skipped"], dict):
